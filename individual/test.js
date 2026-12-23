@@ -22,6 +22,21 @@ console.log('PASS speed/RPM gauge fraction and road phase; stationary and invali
 h._raw=originalRaw;h._chosenName=()=> 'individual';h.vstate={hold:()=>false};h.screen={yielded:false};d.speed=10;d.speedAt=Date.now();assert.equal(h._layoutName(),'individual');d.speedAt-=5000;assert.equal(h._layoutName(),'off');d.speedAt=Date.now();d.demo=true;assert.equal(h._layoutName(),'off');console.log('PASS stale speed and demo mode return to native cluster');
 const a=JSON.parse(fs.readFileSync(path.join(root,'apps/rb_apex/app.json')));
 for(const k of ['hudLayout','demo'])assert.equal(a.settings.find(s=>s.key===k).default,'off');assert.equal(a.settings.find(s=>s.key==='autoStart').default,false);console.log('PASS Off/demo/autostart defaults');
-assert.equal(a.id,'rb_apex');assert.equal(a.version,'0.3.0');assert.equal(a.title,'RB Apex');assert.equal(a.loggingId,'RBAP');
+assert.equal(a.id,'rb_apex');assert.equal(a.version,'0.3.1');assert.equal(a.title,'RB Apex');assert.equal(a.loggingId,'RBAP');
 for(const size of ['big','small']){const pic=assets.json('previews/individual.json')[size]; assert.equal(require('zlib').inflateSync(Buffer.from(pic.z,'base64')).length,pic.w*pic.h*4);}
 console.log('PASS RB Apex identity and both packed previews');
+assert(!raw.widgets.some(w=>w.id==='rpm_live'||w.token==='indRpm'));
+const plate=require(path.join(built,'rb_plate'))('M444EH 750');
+assert.equal(plate.length,172*36*4);
+for(const [y,color] of [[23,[255,255,255]],[25,[10,69,184]],[27,[216,22,43]]]){
+ const offset=(172*y+140)*4;
+ assert.deepStrictEqual(Array.from(plate.slice(offset,offset+3)),color);
+}
+console.log('PASS no duplicate RPM readout, badge dimensions and three flag bands');
+const hood=require(path.join(root,'shared/visible')).hoodY, pixels=Buffer.from(photo.rgba,'base64');
+let hidden=0;
+for(let i=0;i<1280;i++)for(let j=0;22+j*1.45<hood(32+i*1.45)&&j<440;j++){
+ const k=4*(j*1280+i);
+ if(Math.max(pixels[k],pixels[k+1],pixels[k+2])>150&&pixels[k+3]>128)hidden++;
+}
+console.log('INFO bright source pixels above simulated hood:',hidden);

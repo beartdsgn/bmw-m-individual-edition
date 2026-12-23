@@ -2,7 +2,7 @@
   "id": "rb_apex",
   "title": "RB Apex",
   "description": "RB Apex | Individual Edition for iDrive 7. Experimental bench build, based on Cluster Themes.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "vendor": "custom",
   "loggingId": "RBAP",
   "autostart": false,
@@ -34,7 +34,8 @@
     "shift_cue.js",
     "smart_temps.js",
     "hud_holiday.js",
-    "garland.js"
+    "garland.js",
+    "rb_plate.js"
   ],
   "signals": {
     "de.bmw.infotainment.vehicle.CDS": {

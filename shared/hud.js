@@ -296,7 +296,7 @@ const CLAIM_MS = 1000;
 
 const BOOST_SCALE = { factor: 0.01, offset: 0, invalid: 255 }; // see header comment
 // the widget types drawn as pixels (image layers, packed into sheets unless "own": true); the rest are shaders
-const IMAGE_TYPES = { individualphoto: true, text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true };
+const IMAGE_TYPES = { rbplate: true, individualphoto: true, text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true };
 const STATUS_ASK_MS = 2000;      // after a rebuild: ask cluster-render for its own status text
 // an image layer is "stalled" until its first pixels reach cluster-render, which after a rebuild takes a second or two
 // through the upload budget: normal. Only one still stalled this long is logged as a problem (and its recovery)
@@ -2246,6 +2246,8 @@ class HudApp {
                 this.log.info('widget "' + w.id + '": ' + x.cells + ' cells of ' + (w.w / x.cells).toFixed(1) + 'x' + w.h +
                     ' px; the glyphs keep their shape at w ' + x.cells * a.cellW + ', h ' + a.cellH);
             }
+        } else if (w.type === 'rbplate') {
+            this._blit(x,null,require('./rb_plate')(w.text));
         } else if (w.type === 'individualphoto') {
             const a = hudData.json('art/individual.json');
             const buf = Buffer.from(a.rgba || '', 'base64');
@@ -2721,7 +2723,7 @@ class HudApp {
             if (isNum(sp)) { while(n<8 && sp>=marks[n+1]) n++; if(n<8) n+=Math.max(0,sp-marks[n])/(marks[n+1]-marks[n]); }
             const dt=x.roadT ? Math.min(1,Math.max(0,(now-x.roadT)/1000)):0; x.roadT=now;
             x.roadPhase=((x.roadPhase||0)+(isNum(sp)?Math.max(0,sp)/3.6:0)*dt/ROAD_DASH_M)%1;
-            const vals=[Math.round(n*100)/100,isNum(rpm)?Math.max(0,Math.min(6,rpm/1000)):0,Math.round(x.roadPhase*64)/64,isNum(sp)?1:0];
+            const vals=[Math.round(n*100)/100,isNum(rpm)?Math.max(0,Math.min(6,rpm/1000)):0,Math.round(x.roadPhase*256)/256,isNum(sp)?1:0];
             const key=vals.join('|'); if(force||key!==x.last){x.last=key;x.c.uniform(x.ref,'u_live',vals);}
         } else if (w.type === 'atext') {
             if (!force && now - x.lastPaint < (w.rate || TEXT_MS)) return;

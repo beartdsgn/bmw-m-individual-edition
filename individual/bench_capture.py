@@ -102,6 +102,8 @@ sig(88,2200);time.sleep(1);e=snapshot();p=road(e);time.sleep(.25);p2=road(snapsh
 v=values()
 for k,expected in {'speed':88,'rpm':2200,'oil':104,'coolant':92,'gear':5,'fuelL':49,'range':440,'ambient':-4}.items(): assert abs(v[k]-expected)<0.1,(k,v[k],expected)
 print('PASS raw SOME/IP fixture decoding: speed, RPM, oil, coolant, gear, fuel, range, ambient',flush=True)
+sig(128,3500);time.sleep(1);render(snapshot(),out/"02_high.png")
+sig(45,1500);time.sleep(1);render(snapshot(),out/"03_half.png")
 sig(0,750);time.sleep(.45);p=road(snapshot());time.sleep(.5);p2=road(snapshot());assert p==p2;print('PASS stop freezes animation',flush=True)
 post('/signals',{'mode':'manual','values':{'speedFault':'missing','rpm':750,'condition':10}});time.sleep(2.8);assert not snapshot()['layers'],'missing speed did not release custom layers';print('PASS missing speed releases all custom layers',flush=True)
 sig(0,750);time.sleep(.8);assert snapshot()['layers'],'no recovery on fresh speed';print('PASS fresh speed restores chosen theme',flush=True)

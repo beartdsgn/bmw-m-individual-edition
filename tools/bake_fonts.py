@@ -65,8 +65,8 @@ CLUSTER_FONTS = [
     ('m_label', 'Orbitron[wght].ttf', 20, UPPER + DIGITS + ' -/%°', 0, 'Bold'),   # digits, / % °: the M readout slots' names and units
     ('m_tiny', 'Barlow-Medium.ttf', 26, LOWER + DIGITS + 'CF./ -°'),
     ('m_badge', 'Barlow-Medium.ttf', 26, UPPER + LOWER + DIGITS + ' -'),
-    ('ind_speed', 'BarlowCondensed-Bold.ttf', 126, DIGITS + '- '),
-    ('ind_gear', 'BarlowCondensed-Bold.ttf', 106, UPPER + DIGITS + '- '),
+    ('ind_speed', 'Orbitron[wght].ttf', 95, DIGITS + '- ', 0, 'ExtraBold', {'0':'O'}),
+    ('ind_gear', 'Outfit[wght].ttf', 100, 'PRNDSM- ', 0, 'Black'),
     ('ind_medium', 'BarlowSemiCondensed-SemiBold.ttf', 35, UPPER + LOWER + DIGITS + ' .:+-°/%'),
     ('ind_plate', 'BarlowCondensed-Bold.ttf', 24, UPPER + DIGITS + ' '),
     ('rb_title', 'BarlowCondensed-Bold.ttf', 43, UPPER + DIGITS + ' .-'),

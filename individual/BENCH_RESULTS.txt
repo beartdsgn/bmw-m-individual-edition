@@ -1,6 +1,6 @@
 GLES renderer: llvmpipe (LLVM 19.1.7, 256 bits)
-layers 16 pixel bytes 5894720 Counter({'shown': 16})
-PASS road stationary and moving 0.953125 0.453125
+layers 16 pixel bytes 5816368 Counter({'shown': 16})
+PASS road stationary and moving 0.0625 0.57421875
 PASS raw SOME/IP fixture decoding: speed, RPM, oil, coolant, gear, fuel, range, ambient
 PASS stop freezes animation
 PASS missing speed releases all custom layers
@@ -8,5 +8,3 @@ PASS fresh speed restores chosen theme
 PASS invalid speed releases all custom layers
 PASS Off releases all simulated layers
 PASS GPU shaders compiled/linked/rendered: 3
-
-Local synthetic inputs only. No BMW hardware or production SDK.

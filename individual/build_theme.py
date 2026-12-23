@@ -11,13 +11,13 @@ def generate(plate):
         w.append(dict(id=id,type=type,x=x,y=y,w=width,h=h,**more))
     def txt(id,x,y,width,h,value,font='rb_small',color='fg',**more):
         add(id,'text',x,y,width,h,text=value,font=font,color=color,z=5,align='center',**more)
-    add('individual_photo','individualphoto',0,0,1920,660,iw=1280,ih=440,z=0,own=True)
-    add('individual_motion','individualmotion',0,0,1920,660,z=1)
-    txt('speed',365,265,330,115,'{{indSpeed}}','ind_speed')
-    txt('speed_unit',440,371,180,40,'km/h','ind_medium','blue')
-    txt('gear',1360,255,250,89,'{{indStage}}','ind_gear')
-    txt('rpm_live',1390,335,190,32,'{{indRpm}} rpm','rb_small')
-    txt('plate',880,400,160,27,plate,'ind_plate','ink')
+    add('hood_margin','fill',0,0,1920,660,color='bg',z=0,conn=2)
+    add('individual_photo','individualphoto',32,22,1856,638,iw=1280,ih=440,z=1,own=True)
+    add('individual_motion','individualmotion',32,22,1856,638,z=2)
+    txt('speed',338,272,348,93,'{{indSpeed}}','ind_speed')
+    txt('speed_unit',422,364,180,40,'km/h','ind_medium','blue')
+    txt('gear',1335,270,250,89,'{{indStage}}','ind_gear')
+    add('plate','rbplate',874,403,172,36,text=plate,z=5)
     # Keep the OEM gear (1380..1460) and belt (587..626) windows open.
     for id,x,width in [('strip_cover_l',0,587),('strip_cover_c',626,754),('strip_cover_r',1460,460)]:
         add(id,'fill',x,660,width,60,color='bg',stripRow='r' if x>=1460 else 'l',z=0)

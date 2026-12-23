@@ -1,4 +1,4 @@
-# RB Apex · 0.3.0 alpha
+# RB Apex · 0.3.1 alpha
 
 <img src="apps/rb_apex/icon.png" width="100" alt="RB Apex">
 

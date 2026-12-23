@@ -1,5 +1,5 @@
-  hud/: 14.1 MB packed to 2.85 MB
-rb_apex 0.3.0: dist/rb_apex@0.3.0.mgu (3782 KiB), 2 screens, states {'MAIN': 1, 'SETTINGS': 8}
+  hud/: 13.8 MB packed to 2.79 MB
+rb_apex 0.3.1: dist/rb_apex@0.3.1.mgu (3725 KiB), 2 screens, states {'MAIN': 1, 'SETTINGS': 8}
 PASS upstream schema validator: 20 widgets
 PASS packaged artwork decodes at 1280x440 RGBA
 PASS live tokens, fuel conversion, stale-data placeholder
@@ -7,5 +7,5 @@ PASS speed/RPM gauge fraction and road phase; stationary and invalid speed freez
 PASS stale speed and demo mode return to native cluster
 PASS Off/demo/autostart defaults
 PASS RB Apex identity and both packed previews
-
-Test-only SDK stub. No vehicle installation.
+PASS no duplicate RPM readout, badge dimensions and three flag bands
+INFO bright source pixels above simulated hood: 0
