@@ -1766,29 +1766,95 @@ const INDIVIDUAL = SDASH
     .replace('vec3(0.86, 0.08, 0.13)', 'vec3(0.514, 0.902, 0.0)')
     .replace('vec3(0.4, 0.05, 0.1), vec3(0.85, 0.1, 0.16)', 'vec3(0.06, 0.12, 0.02), vec3(0.12, 0.24, 0.03)')
     .replace('vec3 col = vec3(0.92, 0.94, 0.97);', 'vec3 col = vec3(0.514, 0.902, 0.0);')
-    .replace('fade * max(edge, lane)', '0.38 * fade * max(edge, lane)')
-    .replace('        c = bar(p, u_fuelSeg', `        // Original, stylised front-view G05-inspired SUV. No bitmap upload.
+    .replace('0.5 * fade * cov((abs(xw) - 1.75)', '0.12 * fade * cov((abs(xw) - 1.75)')
+    .replace('fade * max(edge, lane)', '0.34 * fade * max(edge, lane)')
+    .replace('        c = bar(p, u_fuelSeg', `        // Original stylised SUV — symmetric front view; lit edges, roof, bonnet and split grille.
         vec2 q = p - vec2(960.0, 475.0);
         float ax = abs(q.x);
-        float body = cov(max(ax - 145.0, max(q.y - 55.0, -q.y - 26.0)));
-        float roof = cov(max(ax - (104.0 + (q.y + 55.0) * 0.62), max(q.y + 12.0, -q.y - 56.0)));
-        c = over(vec4(0.07,0.09,0.12,max(body,roof)),c);
-        float glass = cov(max(ax - (89.0 + (q.y + 49.0) * 0.65), max(q.y+18.0,-q.y-49.0)));
-        c = over(vec4(0.12,0.18,0.23,glass),c);
-        float bonnet = cov(max(ax-135.0,max(q.y-3.0,-q.y-19.0)));
-        c = over(vec4(0.21,0.25,0.29,bonnet),c);
-        float tyre = cov(max(abs(ax-127.0)-16.0,max(q.y-64.0,-q.y-24.0)));
-        c = over(vec4(0.025,0.03,0.04,tyre),c);
-        float lamp = cov(max(abs(ax-96.0)-36.0,abs(q.y-11.0-(ax-96.0)*0.13)-5.0));
-        c = over(vec4(0.67,0.95,0.19,lamp),c);
-        float grill = cov(max(abs(ax-27.0)-23.0,abs(q.y-13.0)-19.0));
-        c = over(vec4(0.34,0.40,0.45,grill),c);
-        float grillin = cov(max(abs(ax-27.0)-20.0,abs(q.y-13.0)-16.0));
-        c = over(vec4(0.04,0.05,0.065,grillin),c);
-        c = over(vec4(0.22,0.27,0.31,grillin * step(mod(ax,6.0),1.3)),c);
-        float intake = cov(max(abs(ax-107.0)-24.0,abs(q.y-40.0)-9.0));
-        c = over(vec4(0.01,0.02,0.03,intake),c);
+        float wheel = cov(max(abs(ax-129.0)-14.0,abs(q.y-43.0)-19.0));
+        c = over(vec4(0.018,0.022,0.027,wheel),c);
+        float mirror = cov(max(abs(ax-137.0)-14.0,abs(q.y+22.0)-5.0));
+        c = over(vec4(0.16,0.20,0.26,mirror),c);
+        float roof = cov(max(ax-(96.0+(q.y+60.0)*0.62),max(q.y+12.0,-q.y-58.0)));
+        c = over(vec4(0.15,0.20,0.25,roof),c);
+        float glass = cov(max(ax-(82.0+(q.y+50.0)*0.66),max(q.y+17.0,-q.y-48.0)));
+        c = over(vec4(mix(vec3(0.05,0.09,0.15),vec3(0.15,0.24,0.33),clamp((-q.y-17.0)/32.0,0.0,1.0)),glass),c);
+        float edgeX = 144.0-0.20*abs(q.y-13.0);
+        float silhouette = cov(max(ax-edgeX,max(q.y-54.0,-q.y-24.0)));
+        vec3 paint = mix(vec3(0.065,0.085,0.11),vec3(0.32,0.37,0.44),exp(-abs(q.y+12.0)*0.055));
+        paint *= 1.0-0.35*pow(ax/145.0,2.0);
+        c = over(vec4(paint,silhouette),c);
+        float ridge = cov(abs(q.y+14.0+0.075*ax)-0.9)*cov(ax-126.0);
+        c = over(vec4(0.39,0.46,0.54,ridge*0.65),c);
+        float lamp = cov(max(abs(ax-96.0)-37.0,abs(q.y-8.0-(ax-96.0)*0.14)-6.0));
+        c = over(vec4(0.035,0.055,0.07,lamp),c);
+        float drl = cov(abs(q.y-7.0-(ax-96.0)*0.14)-1.8)*cov(abs(ax-96.0)-32.0);
+        float drl2 = cov(abs(q.y-11.0-(ax-96.0)*0.14)-0.9)*cov(abs(ax-98.0)-23.0);
+        c = over(vec4(0.69,1.0,0.24,max(drl,drl2)),c);
+        float gr = cov(max(abs(ax-28.0)-24.0,abs(q.y-12.0)-17.0));
+        c = over(vec4(0.30,0.37,0.43,gr),c);
+        float gi = cov(max(abs(ax-28.0)-22.0,abs(q.y-12.0)-15.0));
+        c = over(vec4(0.025,0.035,0.05,gi),c);
+        c = over(vec4(0.24,0.29,0.35,gi*step(mod(ax,5.0),1.0)),c);
+        float intake = cov(max(abs(ax-104.0)-27.0,abs(q.y-37.0)-10.0));
+        c = over(vec4(0.012,0.019,0.028,intake),c);
+        float trim = cov(abs(q.y-49.0)-1.0)*cov(ax-125.0);
+        c = over(vec4(0.28,0.35,0.43,trim),c);
         float plate = cov(max(ax-62.0,abs(q.y-30.0)-11.0));
         c = over(vec4(0.90,0.92,0.94,plate),c);
         c = bar(p, u_fuelSeg`);
-module.exports = { shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, individual: INDIVIDUAL, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, vdash: VDASH };
+const INDIVIDUAL_MOTION = `// Individual Edition custom live layers. Coordinates in original 2048x768 artwork.
+// Native renderer uses top-left UV. Alpha blends over the original photograph.
+precision mediump float;
+varying vec2 v_uv;
+uniform vec4 u_live; // speed segment count, rpm/1000, road phase, valid speed
+float edge(vec2 p,vec2 a,vec2 b) { vec2 q=b-a; return q.x*(p.y-a.y)-q.y*(p.x-a.x); }
+float quad(vec2 p,vec2 a,vec2 b,vec2 c,vec2 d) {
+    float e1=edge(p,a,b),e2=edge(p,b,c),e3=edge(p,c,d),e4=edge(p,d,a);
+    return max(step(0.,min(min(e1,e2),min(e3,e4))),step(max(max(e1,e2),max(e3,e4)),0.));
+}
+float seg(vec2 p,vec2 a,vec2 b,vec2 c,vec2 d,float i,float n) {
+    return quad(p,a,b,c,d)*clamp(n-i,0.,1.);
+}
+void main(){
+ vec2 p=v_uv*vec2(2048.,704.);
+ float m=0., rr=0., road=0.;
+ float n=u_live.x;
+ if(p.x<400.){
+  m+=seg(p,vec2(271.,583.),vec2(311.,574.),vec2(369.,575.),vec2(358.,594.),0.,n);
+  m+=seg(p,vec2(226.,526.),vec2(264.,516.),vec2(294.,555.),vec2(260.,567.),0.,n);
+  m+=seg(p,vec2(185.,463.),vec2(223.,453.),vec2(254.,497.),vec2(219.,506.),1.,n);
+  m+=seg(p,vec2(148.,386.),vec2(183.,383.),vec2(213.,440.),vec2(183.,445.),2.,n);
+  m+=seg(p,vec2(111.,307.),vec2(152.,306.),vec2(178.,368.),vec2(141.,371.),3.,n);
+  m+=seg(p,vec2(113.,289.),vec2(167.,243.),vec2(199.,248.),vec2(153.,291.),4.,n);
+  m+=seg(p,vec2(180.,224.),vec2(258.,171.),vec2(288.,177.),vec2(213.,228.),5.,n);
+  m+=seg(p,vec2(279.,155.),vec2(346.,113.),vec2(369.,123.),vec2(300.,164.),6.,n);
+  // final range to 330 remains the bright top outline; tiny top segment follows contour
+  m+=seg(p,vec2(359.,99.),vec2(378.,81.),vec2(438.,76.),vec2(424.,84.),7.,n);
+ }else if(p.x>1600.){
+  float r=u_live.y;
+  m+=seg(p,vec2(1759.,568.),vec2(1791.,578.),vec2(1768.,595.),vec2(1731.,592.),0.,r);
+  m+=seg(p,vec2(1759.,555.),vec2(1795.,492.),vec2(1833.,501.),vec2(1790.,567.),0.,r);
+  m+=seg(p,vec2(1803.,475.),vec2(1834.,418.),vec2(1879.,423.),vec2(1843.,483.),1.,r);
+  m+=seg(p,vec2(1841.,402.),vec2(1880.,323.),vec2(1932.,322.),vec2(1888.,405.),2.,r);
+  m+=seg(p,vec2(1886.,305.),vec2(1820.,245.),vec2(1845.,211.),vec2(1930.,298.),3.,r);
+  rr+=seg(p,vec2(1800.,196.),vec2(1720.,141.),vec2(1734.,132.),vec2(1817.,187.),4.,r);
+  rr+=seg(p,vec2(1710.,136.),vec2(1693.,126.),vec2(1706.,115.),vec2(1723.,126.),5.,r);
+ }
+ // Perspective dashes on the two lanes flanking the photograph. The car itself remains unoccluded.
+ if(p.y>=422. && p.y<=580. && p.x>470. && p.x<1578.){
+   float t=clamp((p.y-400.)/180.,0.03,1.);
+   float lane=780.-260.*t;
+   float width=2.+13.*t;
+   float dist=min(abs(p.x-lane),abs(p.x-(2048.-lane)));
+   float phase=fract(1.2/t+u_live.z);
+   road=(1.-smoothstep(width,width+2.5,dist))*smoothstep(.13,.19,phase)*(1.-smoothstep(.57,.63,phase))*smoothstep(.08,.35,t);
+   if(p.y>552. && p.y<580.) {float center=abs(p.x-1024.);road=max(road,(1.-smoothstep(7.,10.,center))*smoothstep(.13,.19,phase)*(1.-smoothstep(.57,.63,phase))*.8);}
+ }
+ vec3 lime=vec3(.72,.94,0.); vec3 blue=vec3(.37,.78,1.); vec3 red=vec3(1.,.18,.10);
+ float a=clamp(m*.82+rr*.82+road*.9,0.,1.);
+ vec3 c=(lime*m*.82+red*rr*.82+blue*road*.9)/max(a,.001);
+ gl_FragColor=vec4(c,a);
+}
+`;
+module.exports = { individualmotion: INDIVIDUAL_MOTION, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, individual: INDIVIDUAL, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, vdash: VDASH };

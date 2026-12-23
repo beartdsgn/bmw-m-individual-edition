@@ -62,6 +62,8 @@ function layerCount() { let n = 0; layers.forEach((l) => { if (l.kind !== 'asset
 const TOTAL_ASSETS = 32, ASSETS_PER_CLIENT = 16;   // CompositorLimits assets / assets_per_client
 const mib = (b) => (b / 1048576).toFixed(1) + ' MiB';
 const SOCK = path.join(os.tmpdir(), 'hud-bench-' + process.pid + '.sock');
+// Optional loopback-only transport for bench environments without Unix sockets.
+const RENDER_TCP = Number(process.env.BENCH_RENDER_TCP || 0);
 const ROOT = path.join(__dirname, '..');
 const APP_ID = process.argv[2] || process.env.BENCH_APP || 'idrive_hud_widgets';
 const APP_DIR = path.join(ROOT, 'apps', APP_ID);
@@ -621,9 +623,9 @@ const web = http.createServer(async (req, res) => {
 });
 
 try { fs.unlinkSync(SOCK); } catch (e) { /* not there */ }
-renderServer.listen(SOCK, () => {
+renderServer.listen(...(RENDER_TCP ? [RENDER_TCP, '127.0.0.1'] : [SOCK]), () => {
     web.listen(PORT, '127.0.0.1', () => {
-        log('info', 'bench renderer on ' + SOCK);
+        log('info', 'bench renderer on ' + (RENDER_TCP ? '127.0.0.1:' + RENDER_TCP : SOCK));
         log('info', 'open http://localhost:' + PORT);
         if (layerCap) log('info', 'layer cap ' + layerCap + ' (BENCH_LAYER_CAP): layers past it get state waiting and are not drawn');
         log('info', 'the service\'s limits: ' + TOTAL_LAYERS + ' layers across every connection, pixel memory ' + (PIXEL_BYTES ? mib(PIXEL_BYTES) : 'unlimited') + ' (every image counted twice)');

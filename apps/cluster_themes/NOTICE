@@ -172,4 +172,4 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Individual Edition alpha: original design, theme generator and modified Sport shader; MIT. Barlow-derived rb_* bitmap atlases retain upstream SIL OFL notice. No proprietary BMW SDK is distributed.
+Individual Edition alpha: original artwork, custom motion shader and layout generator; MIT for source code. Barlow-derived rb_* and ind_* bitmap atlases retain upstream SIL OFL notice. BMW/M marks belong to their respective owners; not an official BMW product. No proprietary BMW SDK is distributed.

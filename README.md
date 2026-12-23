@@ -1,4 +1,6 @@
-> **Individual Edition alpha — source/bench only. Do not install on a vehicle.** See [README_RU.md](README_RU.md) for Russian setup, changes and limitations, and [test report](individual/TEST_RESULTS.txt).
+# BMW M Individual Edition — experimental source fork
+
+**Do not install on a vehicle.** Read [Russian instructions](README_RU.md), [unit tests](individual/TEST_RESULTS.txt) and [bench report](individual/BENCH_RESULTS.txt). Original upstream information follows.
 
 <h1 align="center">bimmer-lab apps</h1>
 

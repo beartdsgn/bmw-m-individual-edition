@@ -65,6 +65,10 @@ CLUSTER_FONTS = [
     ('m_label', 'Orbitron[wght].ttf', 20, UPPER + DIGITS + ' -/%°', 0, 'Bold'),   # digits, / % °: the M readout slots' names and units
     ('m_tiny', 'Barlow-Medium.ttf', 26, LOWER + DIGITS + 'CF./ -°'),
     ('m_badge', 'Barlow-Medium.ttf', 26, UPPER + LOWER + DIGITS + ' -'),
+    ('ind_speed', 'BarlowCondensed-Bold.ttf', 126, DIGITS + '- '),
+    ('ind_gear', 'BarlowCondensed-Bold.ttf', 106, UPPER + DIGITS + '- '),
+    ('ind_medium', 'BarlowSemiCondensed-SemiBold.ttf', 35, UPPER + LOWER + DIGITS + ' .:+-°/%'),
+    ('ind_plate', 'BarlowCondensed-Bold.ttf', 24, UPPER + DIGITS + ' '),
     ('rb_title', 'BarlowCondensed-Bold.ttf', 43, UPPER + DIGITS + ' .-'),
     ('rb_mark', 'BarlowCondensed-Bold.ttf', 44, UPPER + '/ '),
     ('rb_plate', 'BarlowCondensed-Bold.ttf', 15, UPPER + DIGITS + ' '),
@@ -145,7 +149,7 @@ def bake(out, name, file, size, chars, stroke=0, weight=None, subs=None, tuck=''
         w = r - l + 2 * PAD
         img = Image.new('L', (w, height), 0)
         ImageDraw.Draw(img).text((PAD - l, PAD - top + drop.get(c, 0)), glyph(c), font=font, fill=255, anchor='ls', stroke_width=stroke, stroke_fill=255)
-        if name in ('rb_title', 'rb_mark'):
+        if name in ('rb_title', 'rb_mark', 'ind_speed', 'ind_gear', 'ind_medium'):
             extra = round(height * 0.18)
             img = img.transform((w + extra, height), Image.Transform.AFFINE, (1, 0.18, -extra, 0, 1, 0), Image.Resampling.BICUBIC)
             adv += 2

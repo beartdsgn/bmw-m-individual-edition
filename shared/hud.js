@@ -268,6 +268,7 @@ const ShiftScore = require('./shift_score');
 const visible = require('./visible');
 const sun = require('./sun');
 const textRaster = require('./hud_text');
+const hudData = require('./hud_data');
 const { paintIcon } = require('./icons');
 const shaders = require('./shaders');
 const calibration = require('./calibration');
@@ -295,7 +296,7 @@ const CLAIM_MS = 1000;
 
 const BOOST_SCALE = { factor: 0.01, offset: 0, invalid: 255 }; // see header comment
 // the widget types drawn as pixels (image layers, packed into sheets unless "own": true); the rest are shaders
-const IMAGE_TYPES = { text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true };
+const IMAGE_TYPES = { individualphoto: true, text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true };
 const STATUS_ASK_MS = 2000;      // after a rebuild: ask cluster-render for its own status text
 // an image layer is "stalled" until its first pixels reach cluster-render, which after a rebuild takes a second or two
 // through the upload budget: normal. Only one still stalled this long is logged as a problem (and its recovery)
@@ -746,8 +747,10 @@ class HudApp {
             'de.bmw.infrastructure.VehicleCondition': { VehicleCondition: (v) => this.vstate.feed(v) },
             // fuel and range (cauliflowermossgrape's live_data, MIT): litres (255 = none) and km (4095 = none)
             'de.bmw.infotainment.KombiIF': {
+                $pollMs: 5000,
                 statusRangeTankStatus: (v) => {
                     const f = v && v.fluidLevelFuelTank, r = v && v.range;
+                    this.indTankAt = Date.now();
                     this.fuelL = isNum(f) && f >= 0 && f < 255 ? f : null;
                     this.rangeKm = isNum(r) && r >= 0 && r < 4095 ? r : null;
                 },
@@ -790,8 +793,10 @@ class HudApp {
             },
             // outside temperature: raw * 0.5 - 40 deg C, 255 = none (car_vitals, MIT)
             'de.bmw.infrastructure.EnvironmentalInformation': {
+                $pollMs: 5000,
                 ExteriorTemperature: (v) => {
                     const t = v && v.temperatureExterior;
+                    this.indAmbientAt = Date.now();
                     this.ambient = isNum(t) && t !== 255 ? t * 0.5 - 40 : null;
                 },
             },
@@ -1194,7 +1199,7 @@ class HudApp {
         const chosen = this._chosenName();
         if (chosen === 'individual') {
             const d = this.car.data();
-            if (!d.demo && (!isNum(d.speed) || Date.now() - (d.speedAt || 0) > 2000)) return 'off';
+            if (d.demo || !isNum(d.speed) || Date.now() - (d.speedAt || 0) > 2000) return 'off';
         }
         return chosen;
     }
@@ -1703,6 +1708,18 @@ class HudApp {
     }
 
     _raw(name) {
+        if (this.activeName === 'individual') {
+            const d=this.car.data(), now=Date.now();
+            if (!d.demo) {
+                if (name === 'rpm' || name === 'oil' || name === 'coolant') {
+                    const age=name==='rpm'?2500:60000;
+                    if (!isNum(d[name]) || now-(d[name+'At']||0)>age) return null;
+                }
+                if (name==='fuel' && !(isNum(this.fuelObd)&&now-this.fuelObdAt<FUEL_STALE_MS) && now-(this.indTankAt||0)>30000) return null;
+                if (name==='range' && now-(this.indTankAt||0)>30000) return null;
+                if (name==='ambient' && now-(this.indAmbientAt||0)>60000) return null;
+            }
+        }
         if (name === 'boost') return this._boost();
         if (name === 'gLat' || name === 'gLong') {
             // the 150 ms average while samples come in; else the car's last reading, unless it is a bad one
@@ -1794,6 +1811,14 @@ class HudApp {
             case 'runLabel': return us ? '0-60 MPH' : '0-100 KM/H';
             case 'warm': { const o = this._raw('oil'); return isNum(o) ? (o < 80 ? 'WARMING UP' : 'ENGINE WARM') : ''; }
             case 'badge': return badges.text(this.setting('badge'), this.setting('badgeBMW') === true);
+            case 'indSpeed': return fix(this._raw('speed'),0);
+            case 'indRpm': return fix(this._raw('rpm'),0);
+            case 'indFuel': {const v=this._raw('fuel');return fix(isNum(v)?v*100:null,0);}
+            case 'indRange': return fix(this._raw('range'),0);
+            case 'indCoolant': return fix(this._raw('coolant'),0);
+            case 'indOil': return fix(this._raw('oil'),0);
+            case 'indAmbient': {const v=this._raw('ambient');return isNum(v)?(v>0?'+':'')+v.toFixed(1):'--';}
+            case 'indStage': {const d=this.car.data();return d.demo ? (d.stage || (d.gear?'D':'--')) : (d.stage && Date.now()-(d.stageAt||0)<10000 ? d.stage : '--');}
             case 'speed': { const v = this._raw('speed'); return fix(isNum(v) ? (us ? v * 0.621371 : v) : v, 0); }
             case 'u:speed': return us ? 'MPH' : 'KM/H';
             case 'mediaTitle': return this._mediaOn() ? this.media.title : '';
@@ -1997,7 +2022,7 @@ class HudApp {
         this.layoutTheme = layout.theme && THEMES[layout.theme] ? layout.theme : null;
         this.themeName = this._themeName();
         this.theme = THEMES[this.themeName] || THEMES.classic;
-        this.hudHoliday = this._hudHoliday();      // the HUD's holiday colours (hud_holiday.js), null for none
+        this.hudHoliday = name === 'individual' ? null : this._hudHoliday();      // the HUD's holiday colours (hud_holiday.js), null for none
         if (this.hudHoliday) this.theme = hudHoliday.theme(this.theme, this.hudHoliday);
         this.nightOn = this._nightDim();
         if (this.nightOn) this.theme = dimTheme(this.theme, NIGHT_DIM);
@@ -2026,7 +2051,8 @@ class HudApp {
         let waste = isNum(layout.packWaste) ? layout.packWaste : Infinity;
         // the strip row goes on the connection where it costs the fewest pixels without going over the layer budget
         const row = shown.filter((w) => w.stripRow);
-        if (row.length) {
+        if (name === 'individual') row.forEach((w) => { w.conn = w.stripRow === 'r' ? 2 : 1; });
+        else if (row.length) {
             let best = null;
             for (let ci = 0; ci < MAX_CONN; ci++) {
                 row.forEach((w) => { w.conn = ci; });
@@ -2045,7 +2071,7 @@ class HudApp {
             row.forEach((w) => { w.conn = best.ci; });
         }
         // the holiday light string (garland.js): its own image layers on a connection with room for them
-        const gk = this._garlandHoliday(name, shown);
+        const gk = name === 'individual' ? null : this._garlandHoliday(name, shown);
         if (gk) {
             // an empty model badge (Badge tab "none") is not in the string's way
             const noBadge = !this._token('badge');
@@ -2073,7 +2099,7 @@ class HudApp {
         plan.forEach((e) => {
             if (e.kind === 'sheet') { sheets++; bytes += e.w * e.h * 4; px += e.w * e.h * 8; this._guard('sheet ' + e.members[0].id, () => this._createSheet(e)); }
             else {
-                if (IMAGE_TYPES[e.w.type]) { own++; px += e.w.w * e.w.h * 8; } else effects++;
+                if (IMAGE_TYPES[e.w.type]) { own++; px += (e.w.iw || e.w.w) * (e.w.ih || e.w.h) * 8; } else effects++;
                 this._guard('widget ' + e.w.id, () => this._create(e.w, null));
             }
         });
@@ -2199,7 +2225,7 @@ class HudApp {
         else {
             c = this._clientAt(this._connOf(w));
             const base = { target: this.target, klass: w.class || 'content', z: w.z || 0, x: w.x, y: w.y, w: w.w, h: w.h };
-            if (IMAGE_TYPES[w.type]) ref = c.image(Object.assign({ iw: w.w, ih: w.h }, w.type === 'nav' ? this._navImage(w) : null, base));
+            if (IMAGE_TYPES[w.type]) ref = c.image(Object.assign({ iw: w.w, ih: w.h }, w.type === 'nav' ? this._navImage(w) : w.type === 'individualphoto' ? { iw: w.iw, ih: w.ih } : null, base));
             else ref = c.effect(Object.assign({ fs: w.type === 'swatch' ? calibration.SWATCH : (w.type === 'sdash' && w.individual ? shaders.individual : shaders[w.type]) }, base));
             if (!ref) { this.log.warn('widget "' + w.id + '": layer refused'); return; }
             this.placed.push({ c, ref, x: w.x, y: w.y, w: w.w, h: w.h });
@@ -2220,6 +2246,13 @@ class HudApp {
                 this.log.info('widget "' + w.id + '": ' + x.cells + ' cells of ' + (w.w / x.cells).toFixed(1) + 'x' + w.h +
                     ' px; the glyphs keep their shape at w ' + x.cells * a.cellW + ', h ' + a.cellH);
             }
+        } else if (w.type === 'individualphoto') {
+            const a = hudData.json('art/individual.json');
+            const buf = Buffer.from(a.rgba || '', 'base64');
+            if (a.iw !== w.iw || a.ih !== w.ih || buf.length !== w.iw*w.ih*4) throw new Error('Individual artwork invalid');
+            c.pixels(ref, null, buf);
+        } else if (w.type === 'individualmotion') {
+            c.uniform(ref, 'u_live', [0,0,0,0]);
         } else if (w.type === 'gridlabels') this._paintGridLabels(x);
         else if (w.type === 'nav') this._navCreate(x);
         else if (w.type === 'garland') { x.tw = new Garland.Twinkle(w); this._blit(x, null, Garland.paint(w, x.tw.lvl, null)); }
@@ -2681,7 +2714,16 @@ class HudApp {
 
     _update(x, now, force) {
         const w = x.w;
-        if (w.type === 'atext') {
+        if (w.type === 'individualmotion') {
+            const sp=this._raw('speed'), rpm=this._raw('rpm');
+            const marks=[0,30,60,90,120,150,210,270,330];
+            let n=0;
+            if (isNum(sp)) { while(n<8 && sp>=marks[n+1]) n++; if(n<8) n+=Math.max(0,sp-marks[n])/(marks[n+1]-marks[n]); }
+            const dt=x.roadT ? Math.min(1,Math.max(0,(now-x.roadT)/1000)):0; x.roadT=now;
+            x.roadPhase=((x.roadPhase||0)+(isNum(sp)?Math.max(0,sp)/3.6:0)*dt/ROAD_DASH_M)%1;
+            const vals=[Math.round(n*100)/100,isNum(rpm)?Math.max(0,Math.min(6,rpm/1000)):0,Math.round(x.roadPhase*64)/64,isNum(sp)?1:0];
+            const key=vals.join('|'); if(force||key!==x.last){x.last=key;x.c.uniform(x.ref,'u_live',vals);}
+        } else if (w.type === 'atext') {
             if (!force && now - x.lastPaint < (w.rate || TEXT_MS)) return;
             const s = this._resolve(w.text);
             if (!force && s === x.last) return;

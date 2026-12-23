@@ -17,6 +17,17 @@
 const fs = require('fs');
 const path = require('path');
 const Module = require('module');
+// Test-only transport adapter: only the bench renderer's exact socket is redirected.
+if (process.env.BENCH_RENDER_TCP) {
+    const net = require('net');
+    const original = net.connect;
+    const socket = process.env.HUD_CLUSTER_SOCKET;
+    net.connect = function (first) {
+        if (first === socket) return original.call(net, {host:'127.0.0.1',port:Number(process.env.BENCH_RENDER_TCP)});
+        return original.apply(net, arguments);
+    };
+}
+
 
 const stage = process.argv[2], dataDir = process.argv[3];
 if (!stage || !dataDir) { console.error('usage: run-app.js <dist/<id>> <data dir>'); process.exit(2); }
@@ -92,7 +103,7 @@ setInterval(() => {
     const v = manual, num = (k, d) => (typeof v[k] === 'number' && isFinite(v[k]) ? v[k] : d);
     const g = Math.round(num('gear', 0));
     hu.feed('de.bmw.infotainment.vehicle.CDS', 'statusEngineSpeed2', { actualValueRPMEngineCrankshaft: raw('rpm', num('rpm', 0)) });
-    hu.feed('de.bmw.infotainment.vehicle.Vehicle2', 'statusCarSpeed2', { speedVehicleCentreOfGravity: raw('speed', num('speed', 0)) });
+    if (v.speedFault !== 'missing') hu.feed('de.bmw.infotainment.vehicle.Vehicle2', 'statusCarSpeed2', { speedVehicleCentreOfGravity: v.speedFault === 'invalid' ? 65535 : raw('speed', num('speed', 0)) });
     hu.feed('de.bmw.infotainment.vehicle.CDS2', 'statusLongitudinalAccelerationMassCenter', { longitudinalAccelerationCentreOfGravity: raw('accel', num('gLong', 0) * 9.80665) });
     hu.feed('de.bmw.infotainment.vehicle.CDS2', 'statusLateralAccelerationMassCenter', { lateralAccelerationCentreOfGravity: raw('accel', num('gLat', 0) * 9.80665) });
     hu.feed('de.bmw.infotainment.vehicle.CDS', 'statusEngineTemperature', { temperatureEngineDrive: raw('temp', num('coolant', 90)), temperatureEngineOilDrive: raw('temp', num('oil', 100)) });
