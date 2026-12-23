@@ -1,0 +1,16 @@
+  hud/: 10.0 MB packed to 1.42 MB
+cluster_themes 0.19.12: dist/cluster_themes@0.19.12.mgu (2413 KiB), 2 screens, states {'MAIN': 1, 'SETTINGS': 8}
+PASS upstream schema validator: 50 widgets
+PASS layer plan 7+6; image memory 9843352 bytes (without other apps / demo badge)
+PASS custom shader static budget: 0 reads, 7877 tokens, 20 uniform vectors (11 packed), loop load 7221
+PASS native road logic: 0, 36 km/h, stop, missing speed; fuel and oil uniforms
+PASS stock layout selection on stale/invalid speed
+PASS factory display by default, demo disabled, autoStart disabled
+PASS upstream real-readout token formatting and absent-value markers
+SKIP GLSL compile (glslangValidator not installed)
+
+Environment: Linux; Node 24.24.0, Python 3.12.16.
+Full upstream bench: NOT RUN, Unix-domain listener returned EPERM (/tmp/hud-bench-*.sock).
+WebGL compilation: NOT RUN, local Chromium executable unavailable; glslangValidator absent.
+No real OAP SDK, no MGU Store install, no cluster-render hardware, no real G05 data.
+The standalone builds from the bench stub were deleted and are NOT distributed.
