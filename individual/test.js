@@ -1,9 +1,9 @@
 'use strict';
 const assert=require('assert'), fs=require('fs'), path=require('path');
-const root=path.resolve(__dirname,'..'), built=path.join(root,'dist/cluster_themes/source/javascript');
+const root=path.resolve(__dirname,'..'), built=path.join(root,'dist/rb_apex/source/javascript');
 const Layouts=require(path.join(built,'layouts')), H=require(path.join(built,'hud'));
 const assets=require(path.join(built,'hud_data'));
-const raw=JSON.parse(fs.readFileSync(path.join(root,'apps/cluster_themes/hud/layouts/individual.json')));
+const raw=JSON.parse(fs.readFileSync(path.join(root,'apps/rb_apex/hud/layouts/individual.json')));
 Layouts.prototype._validate.call({size:[1920,720]},raw,'individual');
 console.log('PASS upstream schema validator: '+raw.widgets.length+' widgets');
 const photo=assets.json('art/individual.json');
@@ -20,5 +20,8 @@ let u={};const x={w:raw.widgets.find(w=>w.type==='individualmotion'),c:{uniform:
 h._update(x,1000,true);assert.equal(u.u_live[2],0);d.speed=36;h._update(x,1500,true);assert(u.u_live[2]>.35&&u.u_live[2]<.5);assert.equal(u.u_live[0],1.2);const p=u.u_live[2];d.speed=0;h._update(x,2000,true);assert.equal(u.u_live[2],p);d.speed=null;h._update(x,2500,true);assert.equal(u.u_live[2],p);
 console.log('PASS speed/RPM gauge fraction and road phase; stationary and invalid speed freeze');
 h._raw=originalRaw;h._chosenName=()=> 'individual';h.vstate={hold:()=>false};h.screen={yielded:false};d.speed=10;d.speedAt=Date.now();assert.equal(h._layoutName(),'individual');d.speedAt-=5000;assert.equal(h._layoutName(),'off');d.speedAt=Date.now();d.demo=true;assert.equal(h._layoutName(),'off');console.log('PASS stale speed and demo mode return to native cluster');
-const a=JSON.parse(fs.readFileSync(path.join(root,'apps/cluster_themes/app.json')));
+const a=JSON.parse(fs.readFileSync(path.join(root,'apps/rb_apex/app.json')));
 for(const k of ['hudLayout','demo'])assert.equal(a.settings.find(s=>s.key===k).default,'off');assert.equal(a.settings.find(s=>s.key==='autoStart').default,false);console.log('PASS Off/demo/autostart defaults');
+assert.equal(a.id,'rb_apex');assert.equal(a.version,'0.3.0');assert.equal(a.title,'RB Apex');assert.equal(a.loggingId,'RBAP');
+for(const size of ['big','small']){const pic=assets.json('previews/individual.json')[size]; assert.equal(require('zlib').inflateSync(Buffer.from(pic.z,'base64')).length,pic.w*pic.h*4);}
+console.log('PASS RB Apex identity and both packed previews');

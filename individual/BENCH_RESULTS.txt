@@ -1,6 +1,6 @@
 GLES renderer: llvmpipe (LLVM 19.1.7, 256 bits)
 layers 16 pixel bytes 5894720 Counter({'shown': 16})
-PASS road stationary and moving 0.046875 0.5625
+PASS road stationary and moving 0.953125 0.453125
 PASS raw SOME/IP fixture decoding: speed, RPM, oil, coolant, gear, fuel, range, ambient
 PASS stop freezes animation
 PASS missing speed releases all custom layers
@@ -9,4 +9,4 @@ PASS invalid speed releases all custom layers
 PASS Off releases all simulated layers
 PASS GPU shaders compiled/linked/rendered: 3
 
-All stimuli were synthetic SOME/IP fixtures on a local Node/Mesa GLES bench, not a BMW. 16 shown layers across 3 connections (bench cap 8 per connection); 5,894,720 bytes of image memory. No vehicle connection or installation.
+Local synthetic inputs only. No BMW hardware or production SDK.

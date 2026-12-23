@@ -1,10 +1,11 @@
-  hud/: 13.6 MB packed to 2.42 MB
-cluster_themes 0.19.14: dist/cluster_themes@0.19.14.mgu (3378 KiB), 2 screens, states {'MAIN': 1, 'SETTINGS': 8}
+  hud/: 14.1 MB packed to 2.85 MB
+rb_apex 0.3.0: dist/rb_apex@0.3.0.mgu (3782 KiB), 2 screens, states {'MAIN': 1, 'SETTINGS': 8}
 PASS upstream schema validator: 20 widgets
 PASS packaged artwork decodes at 1280x440 RGBA
 PASS live tokens, fuel conversion, stale-data placeholder
 PASS speed/RPM gauge fraction and road phase; stationary and invalid speed freeze
 PASS stale speed and demo mode return to native cluster
 PASS Off/demo/autostart defaults
+PASS RB Apex identity and both packed previews
 
-Build uses a test-only SDK stub; not a vehicle-capable package.
+Test-only SDK stub. No vehicle installation.

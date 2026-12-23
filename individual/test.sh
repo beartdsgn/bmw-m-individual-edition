@@ -8,7 +8,7 @@ trap 'rm -rf oap-sdk dist' EXIT
 mkdir oap-sdk
 printf "'use strict';\n// BENCH_STUB\nthrow new Error('BENCH_STUB oap-sdk');\n" > oap-sdk/index.js
 printf '{"name":"oap-sdk","version":"0.0.0-bench-stub","main":"index.js"}\n' > oap-sdk/package.json
-python3 kit/tools/build.py cluster_themes
+python3 kit/tools/build.py rb_apex
 node --check shared/hud.js
 node --check shared/shaders.js
 node --check kit/runtime/car.js

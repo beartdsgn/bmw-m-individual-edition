@@ -291,7 +291,7 @@ const CAL_LAYOUTS = { grid: true, wincal: true, mapcal: true };
 // (MIT). HUD Widgets is a "standing" app, like Cluster functions: it gives way while another app holds a fresh
 // claim, and says it is on so that app hands the HUD back at the car's switch-off.
 const { HudClaim } = require('./kit/hud_claim');
-const CLAIM_ID = 'idrive_hud_widgets';
+const CLAIM_ID = 'rb_apex';
 const CLAIM_MS = 1000;
 
 const BOOST_SCALE = { factor: 0.01, offset: 0, invalid: 255 }; // see header comment

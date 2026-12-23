@@ -4,7 +4,7 @@ import argparse, base64, json, re
 from pathlib import Path
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]
-HUD=ROOT/'apps/cluster_themes/hud'
+HUD=ROOT/'apps/rb_apex/hud'
 def generate(plate):
     w=[]
     def add(id,type,x,y,width,h,**more):
