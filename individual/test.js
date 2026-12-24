@@ -22,7 +22,7 @@ console.log('PASS speed/RPM gauge fraction and road phase; stationary and invali
 h._raw=originalRaw;h._chosenName=()=> 'individual';h.vstate={hold:()=>false};h.screen={yielded:false};d.speed=10;d.speedAt=Date.now();assert.equal(h._layoutName(),'individual');d.speedAt-=5000;assert.equal(h._layoutName(),'off');d.speedAt=Date.now();d.demo=true;assert.equal(h._layoutName(),'off');console.log('PASS stale speed and demo mode return to native cluster');
 const a=JSON.parse(fs.readFileSync(path.join(root,'apps/rb_apex/app.json')));
 for(const k of ['hudLayout','demo'])assert.equal(a.settings.find(s=>s.key===k).default,'off');assert.equal(a.settings.find(s=>s.key==='autoStart').default,false);console.log('PASS Off/demo/autostart defaults');
-assert.equal(a.id,'rb_apex');assert.equal(a.version,'0.3.1');assert.equal(a.title,'RB Apex');assert.equal(a.loggingId,'RBAP');
+assert.equal(a.id,'rb_apex');assert.equal(a.version,'0.3.2');assert.equal(a.title,'RB Apex');assert.equal(a.loggingId,'RBAP');
 for(const size of ['big','small']){const pic=assets.json('previews/individual.json')[size]; assert.equal(require('zlib').inflateSync(Buffer.from(pic.z,'base64')).length,pic.w*pic.h*4);}
 console.log('PASS RB Apex identity and both packed previews');
 assert(!raw.widgets.some(w=>w.id==='rpm_live'||w.token==='indRpm'));
@@ -40,3 +40,21 @@ for(let i=0;i<1280;i++)for(let j=0;22+j*1.45<hood(32+i*1.45)&&j<440;j++){
  if(Math.max(pixels[k],pixels[k+1],pixels[k+2])>150&&pixels[k+3]>128)hidden++;
 }
 console.log('INFO bright source pixels above simulated hood:',hidden);
+const live=h.car.live={speed:0,stage:'P',speedAt:Date.now(),stageAt:Date.now()};
+d.speed=89;d.stage='D';
+assert.equal(h._layoutName(),'individual');
+assert.equal(h._token('indSpeed'),'0');assert.equal(h._token('indStage'),'P');assert.equal(h._token('indUnit'),'DEMO');
+assert.equal(h._token('indFuel'),'--');
+live.speed=1;assert.equal(h._layoutName(),'off');live.speed=0;
+live.stage='D';assert.equal(h._layoutName(),'off');live.stage='P';
+live.stageAt-=1000;assert.equal(h._layoutName(),'off');
+console.log('PASS parked preview requires live zero and fresh Park, excludes simulated 89 km/h');
+const page=Object.create(require(path.join(built,'page')).prototype);
+const labels=[],bars=[];
+const cv=new Proxy({text(t){labels.push(t)},roundRect(...args){if(args.includes('#B7EF00'))bars.push(args[0])}},{get(o,k){return o[k]||(()=>{});}});
+h.activeName='off'; page.hud=h;page.cfg={what:'cluster',look:{tags:{}}};
+page.get=()=>false;page.layoutName=v=>v;page.picture=()=>{};page.toggleRow=()=>0;page.pickRow=()=>{};page.looks=()=>['off','individual'];
+page.lookHero(cv,550);
+assert.equal(bars.length,1);assert(labels.includes('Demo needs live P and 0 km/h'));assert(labels.includes('SELECTED'));
+const selectedX=bars.pop();h._chosenName=()=> 'off';page.lookHero(cv,550);assert.equal(bars.length,1);assert(bars[0]<selectedX);
+console.log('PASS only one selection marker, independent of renderer fallback');

@@ -56,7 +56,7 @@
       "y": 364,
       "w": 180,
       "h": 40,
-      "text": "km/h",
+      "text": "{{indUnit}}",
       "font": "ind_medium",
       "color": "blue",
       "z": 5,

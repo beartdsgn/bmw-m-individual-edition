@@ -39,6 +39,10 @@ def pack(folder, out):
         dirs.sort()
         for f in sorted(files):
             rel = os.path.relpath(os.path.join(root, f), folder).replace(os.sep, '/')
+            # Also filter stale assets left by a browser upload over RB 0.3.1.
+            if os.path.basename(folder)=='hud' and os.path.basename(os.path.dirname(folder))=='rb_apex':
+                if rel not in {'fonts/'+n+'.json' for n in ['ind_plate', 'ind_medium', 'ind_gear', 'ind_speed', 'rb_small', 'head']} | {'layouts/individual.json','art/individual.json','previews/individual.json'}:
+                    continue
             if any(fnmatch.fnmatch(rel, g) for g in ignore):
                 continue
             data = open(os.path.join(root, f), 'rb').read()

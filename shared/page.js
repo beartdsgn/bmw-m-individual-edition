@@ -216,7 +216,7 @@ class Page {
     }
     tabName(id) { return id === 'look' ? this.cfg.look.name : TAB[id].name; }
     tabValue(id) {
-        if (id === 'look') return this.layoutName(this.shownName());
+        if (id === 'look') return this.layoutName(this.hud._chosenName());
         if (id === 'readouts') { const l = this.editLayout(); return l ? this.layoutName(l) + ' · ' + this.hud.slotsOf(l).length + ' slots' : 'none here'; }
         if (id === 'position') {
             const p = this.hud.placeInfo();
@@ -240,13 +240,15 @@ class Page {
     /** Cluster: the theme showing now, the drive modes beside it; every theme below in two rows. */
     lookHero(cv, bottom) {
         const shown = this.shownName();
-        label(cv, CX, 70, 'Now showing');
+        const selected=this.hud._chosenName(), picked=selected==='individual';
+        const reason=picked && (this.yieldNote() || (this.hud.claimBy ? 'Screen busy' : this.hud.vstate.hold() ? 'Vehicle state on hold' : this.hud.individualReason() || (this.hud.problem ? 'Layout error: see RBAP log' : shown==='off' ? 'Waiting for renderer' : '')));
+        label(cv, CX, 70, picked ? 'Preview / sample values' : 'Now showing');
         const pw = 523, ph = 196, px = CX, py = 82;
-        this.picture(cv, shown, 'big', px, py, pw, ph);
+        this.picture(cv, picked ? 'individual' : shown, 'big', px, py, pw, ph);
         // right: name, tag line, the drive modes side by side
         const rx = px + pw + 28, rw = CR - rx;
-        cv.text(this.layoutName(shown), rx, py + 32, 34, '#ffffff', { font: 'bold', literal: true });
-        cv.text(this.yieldNote() || this.tag(shown), rx, py + 58, 17, this.yieldNote() ? '#e0a340' : C.dim, { literal: true });
+        cv.text(this.layoutName(picked?'individual':shown), rx, py + 32, 34, '#ffffff', { font: 'bold', literal: true });
+        cv.text(reason || this.yieldNote() || (picked && this.hud.car.data().demo ? 'Parked preview / live zero' : this.tag(shown)), rx, py + 58, 17, reason || this.yieldNote() ? '#e0a340' : C.dim, { literal: true });
         const y = this.toggleRow(cv, rx, py + 72, rw, 'Change with the drive mode', 'byMode', 46);
         if (this.get('byMode') === true) {
             // five cells on a plug-in hybrid: narrower, the one the car is in lit instead of "· now"
@@ -254,15 +256,16 @@ class Page {
             modes.forEach((m, i) => this.modeCell(cv, rx + i * (cw + 12), y, cw, m[1] + (m[0] === now && !five ? '  ·  now' : ''), m[0], five && m[0] === now));
         } else this.pickRow(cv, rx, y, rw, 'Theme', 'hudLayout', (v) => this.layoutName(v), 52);
         // the gallery, two rows: a tap shows that theme (in the drive mode the car is in, when it changes with it)
-        const looks = this.looks(), cols = Math.max(5, Math.ceil(looks.length / 2)), gap = 12, gy = py + ph + 16;
+        const looks = this.looks(), cols = 2, gap = 12, gy = py + ph + 16;
         const gw = (CW - gap * (cols - 1)) / cols, gh = (bottom - gy - 4 - gap) / 2;
         looks.forEach((v, i) => {
-            const x = CX + (i % cols) * (gw + gap), yy = gy + Math.floor(i / cols) * (gh + gap), sel = v === shown;
-            glass(cv, x, yy, gw, gh, sel);
+            const x = CX + (i % cols) * (gw + gap), yy = gy + Math.floor(i / cols) * (gh + gap), sel = v === selected;
+            glass(cv, x, yy, gw, gh, false);
+            if(sel) cv.roundRect(x+16,yy+gh-5,gw-32,3,1,'#B7EF00');
             const ih = Math.min(gh - 34, (gw - 16) * 0.375), iw = ih / 0.375;
             this.picture(cv, v, 'small', x + (gw - iw) / 2, yy + 8, iw, ih);
             cv.text(this.layoutName(v), x + 12, yy + gh - 10, 16, '#ffffff', { font: 'bold', literal: true });
-            cv.text(this.tag(v), x + gw - 12, yy + gh - 10, 13, C.dim, { align: 'right', literal: true });
+            cv.text(sel ? 'SELECTED' : '', x + gw - 12, yy + gh - 10, 13, '#B7EF00', { align: 'right', literal: true });
             cv.target(x, yy, gw, gh, () => this.chooseLayout(this.lookKey(), v), 'look:' + v, 16);
         });
     }

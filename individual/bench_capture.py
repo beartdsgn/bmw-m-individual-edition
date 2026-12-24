@@ -98,6 +98,8 @@ sig(0,750);post('/drive',{'value':1});post('/setting',{'key':'holiday','value':'
 e=snapshot();print('layers',len(e['layers']),'pixel bytes',e['pixels'],collections.Counter(x['state'] for x in e['layers']),flush=True)
 assert e['layers'],'no rendered layers';assert all(x['state']=='shown' for x in e['layers']), 'layer not shown'
 p=road(e);time.sleep(.45);p2=road(snapshot());assert p==p2,(p,p2);render(e,out/'00_stationary.png')
+post('/setting',{'key':'demo','value':'on'});time.sleep(1);demo=snapshot();assert demo['layers'],'park preview missing';render(demo,out/'04_park.png');print('PASS demo parked',flush=True)
+post('/setting',{'key':'demo','value':'off'});time.sleep(.6)
 sig(88,2200);time.sleep(1);e=snapshot();p=road(e);time.sleep(.25);p2=road(snapshot());assert p!=p2,(p,p2);render(e,out/'01_driving.png');print('PASS road stationary and moving',p,p2,flush=True)
 v=values()
 for k,expected in {'speed':88,'rpm':2200,'oil':104,'coolant':92,'gear':5,'fuelL':49,'range':440,'ambient':-4}.items(): assert abs(v[k]-expected)<0.1,(k,v[k],expected)

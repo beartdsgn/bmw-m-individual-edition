@@ -1192,19 +1192,29 @@ class HudApp {
     onStatus(fn) { this.statusListeners.push(fn); if (this.lastStatus) fn(this.lastStatus); }
 
     /** The layout name to show now: per drive mode when that's on and known, else the plain setting. */
+    individualReason() {
+        const d=this.car.data(), live=d.demo ? (this.car.live || {}) : d, now=Date.now();
+        const fresh=t=>isNum(t) && now>=t && now-t<=(d.demo ? 750 : 2000);
+        if (!isNum(live.speed) || !fresh(live.speedAt)) return 'Waiting for live speed';
+        if (d.demo && (live.speed!==0 || live.stage!=='P' || !fresh(live.stageAt))) return 'Demo needs live P and 0 km/h';
+        return '';
+    }
     _layoutName() {
         if (this.screen && this.screen.yielded) return 'off';
         if (this.claimBy) return 'off';
         if (this.vstate.hold()) return 'off';           // the switch-off guard (_vehKeep keeps what is up at 8)
         const chosen = this._chosenName();
         if (chosen === 'individual') {
-            const d = this.car.data();
-            if (d.demo || !isNum(d.speed) || Date.now() - (d.speedAt || 0) > 2000) return 'off';
+            if (this.individualReason()) return 'off';
         }
         return chosen;
     }
     /** The layout the driver picked for now, before anything that makes us step aside. */
     _chosenName() {
+        const choice=this._savedChoice();
+        return choice==='individual' ? choice : 'off';
+    }
+    _savedChoice() {
         if (this.setting('byMode') === true && this.drivePhev) {
             const v = this.setting(PHEV_KEY[this.drivePhev]);
             if (v && v !== 'same') return v;
@@ -1710,6 +1720,12 @@ class HudApp {
     _raw(name) {
         if (this.activeName === 'individual') {
             const d=this.car.data(), now=Date.now();
+            if (d.demo) {
+                // Stationary preview cannot consume the simulator's values.
+                if (this.individualReason()) return null;
+                if (name==='speed') return this.car.live.speed;
+                return null;
+            }
             if (!d.demo) {
                 if (name === 'rpm' || name === 'oil' || name === 'coolant') {
                     const age=name==='rpm'?2500:60000;
@@ -1811,6 +1827,7 @@ class HudApp {
             case 'runLabel': return us ? '0-60 MPH' : '0-100 KM/H';
             case 'warm': { const o = this._raw('oil'); return isNum(o) ? (o < 80 ? 'WARMING UP' : 'ENGINE WARM') : ''; }
             case 'badge': return badges.text(this.setting('badge'), this.setting('badgeBMW') === true);
+            case 'indUnit': return this.car.data().demo ? 'DEMO' : 'km/h';
             case 'indSpeed': return fix(this._raw('speed'),0);
             case 'indRpm': return fix(this._raw('rpm'),0);
             case 'indFuel': {const v=this._raw('fuel');return fix(isNum(v)?v*100:null,0);}
@@ -1818,7 +1835,7 @@ class HudApp {
             case 'indCoolant': return fix(this._raw('coolant'),0);
             case 'indOil': return fix(this._raw('oil'),0);
             case 'indAmbient': {const v=this._raw('ambient');return isNum(v)?(v>0?'+':'')+v.toFixed(1):'--';}
-            case 'indStage': {const d=this.car.data();return d.demo ? (d.stage || (d.gear?'D':'--')) : (d.stage && Date.now()-(d.stageAt||0)<10000 ? d.stage : '--');}
+            case 'indStage': {const d=this.car.data();return d.demo ? (this.individualReason() ? '--' : 'P') : (d.stage && Date.now()-(d.stageAt||0)<10000 ? d.stage : '--');}
             case 'speed': { const v = this._raw('speed'); return fix(isNum(v) ? (us ? v * 0.621371 : v) : v, 0); }
             case 'u:speed': return us ? 'MPH' : 'KM/H';
             case 'mediaTitle': return this._mediaOn() ? this.media.title : '';
@@ -2085,7 +2102,7 @@ class HudApp {
         // the demo show's DEMO tag (demo_script.js), after the light string (an empty tag must not take its place), at a free spot that costs the fewest layers and pixels. It is in every
         // layout (drawn empty until the show plays), so pressing Play changes one small image and rebuilds nothing;
         // the calibration layouts only get it while the show plays (there it would cost a layer)
-        if (this.demo && (this.demo.playing() || !CAL_LAYOUTS[name])) {
+        if (name !== 'individual' && this.demo && (this.demo.playing() || !CAL_LAYOUTS[name])) {
             const tag = DemoShow.tagWidget(this.target, shown, (l) => { const p = this._plan(l, Math.floor(area / SHEET_AREA_FRAC), waste); return { over: over(p), layers: p.length, px: p.reduce((a, e) => a + (e.kind === 'sheet' ? e.w * e.h : 0), 0) }; });
             if (tag) shown.push(tag);
         }

@@ -15,7 +15,7 @@ def generate(plate):
     add('individual_photo','individualphoto',32,22,1856,638,iw=1280,ih=440,z=1,own=True)
     add('individual_motion','individualmotion',32,22,1856,638,z=2)
     txt('speed',338,272,348,93,'{{indSpeed}}','ind_speed')
-    txt('speed_unit',422,364,180,40,'km/h','ind_medium','blue')
+    txt('speed_unit',422,364,180,40,'{{indUnit}}','ind_medium','blue')
     txt('gear',1335,270,250,89,'{{indStage}}','ind_gear')
     add('plate','rbplate',874,403,172,36,text=plate,z=5)
     # Keep the OEM gear (1380..1460) and belt (587..626) windows open.
