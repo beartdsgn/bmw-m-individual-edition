@@ -1,7 +1,7 @@
 GLES renderer: llvmpipe (LLVM 19.1.7, 256 bits)
-layers 15 pixel bytes 5788368 Counter({'shown': 15})
+layers 15 pixel bytes 3817168 Counter({'shown': 15})
 PASS demo parked
-PASS road stationary and moving 0.95703125 0.46875
+PASS road stationary and moving 0.95703125 0.55078125
 PASS raw SOME/IP fixture decoding: speed, RPM, oil, coolant, gear, fuel, range, ambient
 PASS stop freezes animation
 PASS missing speed releases all custom layers

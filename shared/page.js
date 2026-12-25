@@ -118,10 +118,15 @@ class Page {
      * the screen (the other app steps aside), Cancel changes nothing. Any pick here ends our own stepping aside.
      */
     chooseLayout(key, v) {
+        const same = this.get(key) === v;
+        const select = () => {
+            this.set(key, v);
+            if (same && v === 'individual') this.hud.retrySelected();
+        };
         const scr = this.hud.screen;
         if (v === 'off' || !scr || !scr.otherOn()) {
             if (scr) scr.release();
-            this.set(key, v);
+            select();
             return;
         }
         const cluster = this.cfg.what === 'cluster';
@@ -131,7 +136,7 @@ class Page {
                 ? ['A cluster theme and the HUD can\'t show at the same time.', 'Turn HUD Widgets off so ' + this.layoutName(v) + ' shows?']
                 : ['The HUD and a cluster theme can\'t show at the same time.', 'Turn the cluster theme off so ' + this.layoutName(v) + ' shows?'],
             yes: cluster ? 'Turn HUD off' : 'Turn theme off',
-            run: () => { scr.claim(); this.set(key, v); },
+            run: () => { scr.claim(); select(); },
         };
         this.kick();
     }

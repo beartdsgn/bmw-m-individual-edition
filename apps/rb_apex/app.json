@@ -2,7 +2,7 @@
   "id": "rb_apex",
   "title": "RB Apex",
   "description": "RB Apex | Individual Edition for iDrive 7. Experimental bench build, based on Cluster Themes.",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "vendor": "custom",
   "loggingId": "RBAP",
   "autostart": false,

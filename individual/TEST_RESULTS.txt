@@ -1,7 +1,7 @@
-  hud/: 3.7 MB packed to 1.15 MB
-rb_apex 0.3.2: dist/rb_apex@0.3.2.mgu (2133 KiB), 2 screens, states {'MAIN': 1, 'SETTINGS': 8}
+  hud/: 2.4 MB packed to 0.74 MB
+rb_apex 0.3.3: dist/rb_apex@0.3.3.mgu (1737 KiB), 2 screens, states {'MAIN': 1, 'SETTINGS': 8}
 PASS upstream schema validator: 20 widgets
-PASS packaged artwork decodes at 1280x440 RGBA
+PASS packaged artwork decodes at 960x330 RGBA
 PASS live tokens, fuel conversion, stale-data placeholder
 PASS speed/RPM gauge fraction and road phase; stationary and invalid speed freeze
 PASS stale speed and demo mode return to native cluster
@@ -11,3 +11,9 @@ PASS no duplicate RPM readout, badge dimensions and three flag bands
 INFO bright source pixels above simulated hood: 0
 PASS parked preview requires live zero and fresh Park, excludes simulated 89 km/h
 PASS only one selection marker, independent of renderer fallback
+PASS explicit retry on same selected theme; Off does not retry
+PASS retry only incomplete valid scenes; no rebuild of healthy or guarded scene
+signals test.speed: polling getters speed every 20 ms
+signals test.speed: polling getters speed every 100 ms
+signals test.speed: polling getters (none; notifications only) every 20 ms
+PASS getter polling refreshes current values; no overlap; newer notifications win; failed/no getter and shutdown do not invent data

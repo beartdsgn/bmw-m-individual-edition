@@ -12,7 +12,7 @@ def generate(plate):
     def txt(id,x,y,width,h,value,font='rb_small',color='fg',**more):
         add(id,'text',x,y,width,h,text=value,font=font,color=color,z=5,align='center',**more)
     add('hood_margin','fill',0,0,1920,660,color='bg',z=0,conn=2)
-    add('individual_photo','individualphoto',32,22,1856,638,iw=1280,ih=440,z=1,own=True)
+    add('individual_photo','individualphoto',32,22,1856,638,iw=960,ih=330,z=1,own=True)
     add('individual_motion','individualmotion',32,22,1856,638,z=2)
     txt('speed',338,272,348,93,'{{indSpeed}}','ind_speed')
     txt('speed_unit',422,364,180,40,'{{indUnit}}','ind_medium','blue')
@@ -41,8 +41,8 @@ def main():
     if plate and not re.fullmatch(r'[ABEKMHOPCTYX][0-9]{3}[ABEKMHOPCTYX]{2}[0-9]{2,3}',plate):p.error('plate: M444EH 750 (or empty)')
     if plate:plate=plate[:6]+' '+plate[6:]
     # Resize/crop only for the fixed display texture and native strip; no additional artistic edits.
-    art=Image.open(ROOT/'individual/art/background.png').convert('RGBA').resize((1280,480),Image.Resampling.LANCZOS).crop((0,0,1280,440))
+    art=Image.open(ROOT/'individual/art/background.png').convert('RGBA').resize((960,360),Image.Resampling.LANCZOS).crop((0,0,960,330))
     (HUD/'art').mkdir(exist_ok=True)
-    (HUD/'art/individual.json').write_text(json.dumps({'iw':1280,'ih':440,'rgba':base64.b64encode(art.tobytes()).decode()},separators=(',',':')))
+    (HUD/'art/individual.json').write_text(json.dumps({'iw':960,'ih':330,'rgba':base64.b64encode(art.tobytes()).decode()},separators=(',',':')))
     (HUD/'layouts/individual.json').write_text(json.dumps(generate(plate),indent=2)+'\n')
 if __name__=='__main__':main()

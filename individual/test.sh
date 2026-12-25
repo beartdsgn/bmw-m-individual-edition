@@ -13,3 +13,5 @@ node --check shared/hud.js
 node --check shared/shaders.js
 node --check kit/runtime/car.js
 node individual/test.js
+
+node individual/poll_test.js

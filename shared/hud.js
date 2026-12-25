@@ -843,6 +843,10 @@ class HudApp {
             playerMetadata: (v) => this._mediaFeed('meta', v),
             trackProgress: (v) => this._mediaFeed('progress', v),
         };
+        // BMW fields may notify only when the value changes. When the generated
+        // interface advertises a getter, request a fresh speed sample; the
+        // original 2 s/750 ms fail-closed guards are unchanged.
+        extra['de.bmw.infotainment.vehicle.Vehicle2'] = { $pollMs: 500 };
         this.car = new Car(this.ctx, ['rpm', 'speed', 'temps', 'accel', 'gear', 'torque'], extra);
         // "Play demo": this.car becomes the show's stand-in (the car's own data unless the show plays)
         this.demo = new DemoShow(this.car, this._demoHooks(), this.log);
@@ -1205,7 +1209,8 @@ class HudApp {
         if (this.vstate.hold()) return 'off';           // the switch-off guard (_vehKeep keeps what is up at 8)
         const chosen = this._chosenName();
         if (chosen === 'individual') {
-            if (this.individualReason()) return 'off';
+            const reason = this.individualReason();
+            if (reason) return 'off';
         }
         return chosen;
     }
@@ -1348,7 +1353,7 @@ class HudApp {
         if (this.activeName === 'off' && this.vehHeld) return this.label + ' paused: the car is off or switching on / off (vehicle state ' + this.vstate.text() + '); it comes back when the car is on';
         if (this.activeName === 'off' && this.claimBy) return this.label + ' off: ' + this.claimBy.charAt(0).toUpperCase() + this.claimBy.slice(1) + ' has the HUD; it comes back when that app lets go';
         if (this.activeName === 'off' && this.screen.yielded) return this.label + ' off: ' + this.screen.otherName + ' has the screen, pick one here to take it back';
-        if (this.activeName === 'off') return this.label + ' off' + mode + ": BMW's own " + what + ' shows';
+        if (this.activeName === 'off') return this.label + ' off' + mode + ": BMW's own " + what + ' shows' + (this._chosenName() === 'individual' && this.individualReason() ? ' — ' + this.individualReason() : '');
         const name = this._layoutLabel(this.activeName);
         const d = this.car.data();
         const demo = d.demoShow ? ', playing the demo' : d.demo ? ', demo data' : '';
@@ -1991,6 +1996,18 @@ class HudApp {
 
     /* ---------------- layers ---------------- */
 
+    retrySelected() {
+        if (this._chosenName() !== 'individual' || this._layoutName() !== 'individual' || !this.client.ready) {
+            this._status(); return;
+        }
+        // Only explicit re-selection may retry an incomplete build. A healthy
+        // scene must not be churned just because the selected card was tapped.
+        if (this.activeName !== 'individual' || this.problem || this.refused || !this.widgets.size) {
+            this.log.info('Individual: explicit retry of selected theme');
+            this._rebuild();
+        } else this._status();
+    }
+
     _rebuild() {
         this._guard('rebuild', () => this._rebuildInner());
         this._status();
@@ -2019,7 +2036,7 @@ class HudApp {
         if (name === 'off') {
             this._wazeWant();
             this.problem = null; this.layoutTheme = null; this.needsBoost = false; this.needsIntake = false; this.needsHv = false; this.needsFuel = false;
-            this.log.info('off: nothing drawn, BMW\'s own ' + (this.target === 'panel' ? 'cluster' : 'HUD') + ' shows');
+            this.log.info('off: nothing drawn, BMW\'s own ' + (this.target === 'panel' ? 'cluster' : 'HUD') + ' shows' + (this._chosenName() === 'individual' ? ' (Individual: ' + (this.screen.yielded ? 'screen yielded' : this.vstate.hold() ? 'vehicle state hold' : this.claimBy ? 'claim held' : this.individualReason() || 'other guard') + ')' : ''));
             return;
         }
         let layout;
